@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-ink: #10272b;
+  --color-mute: #4f6468;
+  --color-line: #d3dfdd;
+  --color-paper: #f3f8f7;
+  --color-peacock: #0b4f55;
+  --color-peacock-dark: #083c41;
+  --color-peacock-soft: #dcebea;
+  --color-marigold: #f7b32b;
+  --color-marigold-soft: #fdeecb;
+  --color-coral: #b53a24;
+  --color-coral-soft: #fbe6e1;
+}
+
+@layer base {
+  body { @apply bg-white text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold tracking-tight text-balance; }
+  button:not(:disabled), [role="button"], select, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-marigold); outline-offset: 2px; }
+  ::selection { background: var(--color-marigold); color: var(--color-ink); }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-[#8ba3a3] bg-white px-3 py-2.5 text-base text-ink placeholder:text-[#6a7f82];
+  }
+  .field:focus { @apply border-peacock outline-3 outline-marigold outline-offset-0; }
+  /* The match strip: solid = has it, striped = close skill, empty = gap */
+  .seg { @apply h-2.5 min-w-3 flex-1 border border-peacock first:rounded-l last:rounded-r; }
+  .seg-have { background: var(--color-peacock); }
+  .seg-related { background: repeating-linear-gradient(135deg, var(--color-marigold) 0 4px, #fff 4px 7px); }
+  .seg-missing { background: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
