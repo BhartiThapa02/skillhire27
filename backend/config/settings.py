@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "accounts",
     "jobs",
     "hiring",
+    "demo",
 ]
 MIDDLEWARE = [
     "config.middleware.HealthCheckMiddleware",
