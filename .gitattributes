@@ -1,0 +1,5 @@
+* text=auto
+# Linux servers reject scripts with Windows line endings
+*.sh text eol=lf
+*.png binary
+*.svg text eol=lf
