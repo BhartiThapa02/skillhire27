@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.http import HttpResponse, JsonResponse
-from django.urls import path, re_path
+from django.urls import include, path, re_path
 from django.views.decorators.cache import never_cache
 
 admin.site.site_header = "SkillHire27 admin"
@@ -20,9 +20,9 @@ def react_app(request, **kwargs):
         return HttpResponse("Build the frontend first: cd frontend && npm run build", status=503)
     return HttpResponse(index.read_bytes(), content_type="text/html")
 
-
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", include("accounts.urls")),
     re_path(r"^api/.*$", api_not_found),
     re_path(r"^.*$", react_app),
 ]
