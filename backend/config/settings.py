@@ -41,7 +41,9 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     # Our own apps go here, one step at a time
-        "accounts",
+    "accounts",
+    "jobs",
+    "hiring",
 ]
 MIDDLEWARE = [
     "config.middleware.HealthCheckMiddleware",

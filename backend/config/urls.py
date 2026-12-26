@@ -23,6 +23,7 @@ def react_app(request, **kwargs):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/", include("accounts.urls")),
+    path("api/", include("jobs.urls")),
     re_path(r"^api/.*$", api_not_found),
     re_path(r"^.*$", react_app),
 ]
