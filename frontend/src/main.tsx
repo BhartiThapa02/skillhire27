@@ -7,9 +7,13 @@ import { createBrowserRouter, Link, RouterProvider } from "react-router";
 import { ApiError } from "./api";
 import "./index.css";
 import { Layout } from "./layout";
+import { Account } from "./pages/account";
+import { ApplicationPage } from "./pages/application";
 import { Login, Register } from "./pages/auth";
+import { Applications, Matches, ProfilePage, Saved } from "./pages/candidate";
 import { JobPage, Jobs } from "./pages/jobs";
 import { Landing } from "./pages/landing";
+import { Private } from "./session";
 import { button, Page, ToastProvider } from "./ui";
 
 const client = new QueryClient({
@@ -27,6 +31,12 @@ const router = createBrowserRouter([
       { path: "/jobs/:id", element: <JobPage /> },
       { path: "/login", element: <Login /> },
       { path: "/register", element: <Register /> },
+      { path: "/matches", element: <Private role="candidate"><Matches /></Private> },
+      { path: "/saved", element: <Private role="candidate"><Saved /></Private> },
+      { path: "/applications", element: <Private role="candidate"><Applications /></Private> },
+      { path: "/applications/:id", element: <Private><ApplicationPage /></Private> },
+      { path: "/profile", element: <Private role="candidate"><ProfilePage /></Private> },
+      { path: "/account", element: <Private><Account /></Private> },
       { path: "*", element: <ComingNext /> },
     ],
   },
