@@ -166,9 +166,11 @@ export function Landing() {
   return (
     <main id="main">
       <div className="relative isolate overflow-hidden bg-peacock-dark text-white">
-        <img src="/office.jpg" alt="" fetchPriority="high" className="absolute inset-0 -z-20 size-full origin-bottom-left object-cover max-lg:object-[60%_50%] lg:scale-125" />
-        <div className="absolute inset-0 -z-10 bg-peacock-dark/80 lg:bg-transparent lg:bg-linear-to-r lg:from-peacock-dark/95 lg:from-5% lg:via-peacock-dark/80 lg:via-40% lg:to-transparent lg:to-80%" />
-        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-14 px-5 pt-16 pb-10 lg:min-h-[43rem] lg:pt-24">
+               {/* On a phone the photo comes first. On a computer it fills the background. */}
+        <img src="/office.jpg" alt="" fetchPriority="high" className="h-72 w-full object-cover object-[52%_65%] sm:h-96 lg:absolute lg:inset-0 lg:-z-20 lg:size-full lg:origin-bottom-left lg:scale-125 lg:object-center" />
+        <div className="absolute inset-x-0 top-0 h-72 bg-linear-to-b from-transparent from-55% to-peacock-dark sm:h-96 lg:hidden" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-r from-peacock-dark/95 from-5% via-peacock-dark/80 via-40% to-transparent to-80% max-lg:hidden" />
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-10 px-5 pt-4 pb-10 lg:min-h-[43rem] lg:gap-14 lg:pt-24">
           <div>
             <h1 className="max-w-3xl text-5xl leading-none font-bold sm:text-6xl lg:text-[5.6rem]">Find the job your skills deserve</h1>
             <p className="mt-7 max-w-lg text-xl leading-relaxed text-peacock-soft">See which jobs suit you, which skills match and which ones you're missing.</p>

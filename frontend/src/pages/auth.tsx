@@ -48,8 +48,9 @@ export function Login() {
 
 export function Register() {
   const { submit, error, busy, fields } = useForm("register");
-  const [role, setRole] = useState<Role>("candidate");
   const [params] = useSearchParams();
+  const [picked, setRole] = useState<Role | null>(null);
+  const role: Role = picked ?? (params.get("role") === "employer" ? "employer" : "candidate");
   return (
     <Shell title="Create your account">
       <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); submit({ ...Object.fromEntries(new FormData(e.currentTarget)), role }); }}>
