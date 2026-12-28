@@ -46,8 +46,7 @@ class Base(TestCase):
 
 
 class AccessTests(Base):
-    """The holes found in the first version of this project stay closed."""
-
+    """People can only see and change what belongs to them."""
     def test_visitors_cannot_change_jobs(self):
         for method in ("patch", "put", "delete"):
             self.assertIn(getattr(self.client_for(), method)(f"/api/jobs/{self.job.id}", {}).status_code, (403, 405))

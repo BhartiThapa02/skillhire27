@@ -116,11 +116,13 @@ class PreviewView(APIView):
         jobs = Job.objects.public().select_related("company")[:300]
         scored = [(job, score_skills_only(skills, job)) for job in jobs] if skills else []
         scored.sort(key=lambda pair: -pair[1]["score"])
+       
+        good = sum(match["score"] >= 50 for _, match in scored)
         return Response({
-            "good": sum(match["score"] >= 50 for _, match in scored),
+            "good": good,
             "jobs": [
                 {"id": j.id, "title": j.title, "company": j.company.name, "location": j.location, "match": m}
-                for j, m in scored[:4]
+                for j, m in scored[:max(good, 4)]
             ],
         })
 

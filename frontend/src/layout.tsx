@@ -58,22 +58,25 @@ export function Layout() {
   useEffect(() => setOpen(false), [location]);
   const links = user?.role === "employer"
     ? [["/employer", "Overview"], ["/employer/jobs", "Jobs and applicants"], ["/employer/company", "Company"]]
-    : user ? [["/matches", "For you"], ["/jobs", "All jobs"], ["/applications", "Applications"], ["/saved", "Saved"], ["/profile", "Profile"]] : [["/jobs", "Browse jobs"]];
-  const nav = links.map(([to, text]) => (
-    <NavLink key={to} to={to} end={to === "/employer"} className={({ isActive }) => `border-b-3 py-2 font-medium lg:py-5 ${isActive ? "border-marigold" : "border-transparent hover:border-line"}`}>{text}</NavLink>
-  ));
+    : user ? [["/matches", "For you"], ["/jobs", "All jobs"], ["/applications", "Applications"], ["/saved", "Saved"], ["/profile", "Profile"]] : [["/jobs", "Find jobs"], ["/#how-it-works", "How it works"], ["/#employers", "For employers"]];
+  const base = "flex items-center border-y-3 border-t-transparent py-2 font-medium lg:h-18 lg:py-0";
+  // Links with a # jump to a part of the homepage, so they are never marked as the current page.
+  const nav = links.map(([to, text]) => to.includes("#")
+    ? <Link key={to} to={to} className={`${base} border-b-transparent hover:text-peacock`}>{text}</Link>
+    : <NavLink key={to} to={to} end={to === "/employer"} className={({ isActive }) => `${base} ${isActive ? "border-b-marigold text-peacock" : "border-b-transparent hover:text-peacock"}`}>{text}</NavLink>);
+  const initials = user?.name.split(" ").map((part) => part[0]).slice(0, 2).join("").toUpperCase();
   const signOut = () => auth("logout").catch((e) => toast(e.message));
   return (
     <div className="flex min-h-screen flex-col">
       <a href="#main" className="sr-only z-50 bg-marigold p-3 focus:not-sr-only focus:absolute">Skip to content</a>
       <header className="sticky top-0 z-20 border-b border-line bg-white">
-        <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-8 px-5">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-4 px-5 lg:min-h-18 lg:gap-10">
           <Link to="/" aria-label="SkillHire27 homepage"><Logo /></Link>
-          <nav aria-label="Main" className="hidden gap-6 lg:flex">{nav}</nav>
+          <nav aria-label="Main" className="hidden gap-8 lg:flex">{nav}</nav>
           <div className="ml-auto flex items-center gap-2">
             {user && <Notifications />}
-            {!loading && !user && <><Link to="/login" className={`${button("quiet")} px-3 max-sm:hidden`}>Log in</Link><Link to="/register" className={`${button()} max-sm:px-3`}>Sign up</Link></>}
-            {user && <><Link to="/account" className="hidden rounded-md px-3 py-2 font-medium hover:bg-paper lg:block">{user.name}</Link><button onClick={signOut} className={`${button("quiet")} hidden! lg:inline-flex!`}>Log out</button></>}
+            {!loading && !user && <><Link to="/login" className="px-4 py-2 font-semibold hover:text-peacock max-sm:hidden">Log in</Link><Link to="/register" className={`${button()} whitespace-nowrap sm:px-5!`}>Sign up</Link></>}
+            {user && <><Link to="/account" className="hidden items-center gap-2.5 rounded-md px-2 py-1.5 font-medium hover:bg-paper lg:flex"><span aria-hidden className="flex size-9 items-center justify-center rounded-full bg-peacock text-sm font-semibold text-white">{initials}</span>{user.name}</Link><button onClick={signOut} className={`${button("plain")} hidden! lg:inline-flex!`}>Log out</button></>}
             <button className="flex size-11 items-center justify-center lg:hidden" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
           </div>
         </div>
