@@ -107,7 +107,7 @@ def add_application(user, job, status, days_ago, letter="", notes="", interview_
     application = Application.objects.create(
         candidate=user, job=job, status=status, cover_letter=letter, notes=notes, created_at=created,
         match_score=match and match["score"],
-        interview_at=(timezone.localtime() + timedelta(days=interview_in)).replace(hour=11, minute=30, second=0, microsecond=0)
+        interview_at=(timezone.localtime() + timedelta(days=interview_in)).replace(hour=11, minute=0, second=0, microsecond=0)
         if interview_in else None,
         interview_place="Video call" if interview_in else "",
     )

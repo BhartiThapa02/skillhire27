@@ -87,7 +87,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         <div className="grid gap-6 sm:grid-cols-2"><TextField label="City" maxLength={120} {...text("location")} /><TextField label="Years of experience" type="number" min={0} max={50} value={form.experience_years} error={errors.experience_years} onChange={(e) => setForm({ ...form, experience_years: Number(e.target.value) })} /></div>
         <SkillPicker label="Skills" value={form.skills} error={errors.skills} onChange={(skills) => setForm({ ...form, skills })} />
         <Field label="About you" hint="What you've built and what you want to do next." error={errors.about}>{(p) => <textarea className="field" rows={5} maxLength={3000} {...p} value={form.about} onChange={(e) => setForm({ ...form, about: e.target.value })} />}</Field>
-        <TextField label="LinkedIn" type="url" placeholder="https://" {...text("linkedin")} /><TextField label="GitHub" type="url" placeholder="https://" {...text("github")} /><TextField label="Portfolio" type="url" placeholder="https://" {...text("portfolio")} />
+        <TextField label="LinkedIn (optional)" type="url" placeholder="https://" {...text("linkedin")} /><TextField label="GitHub (optional)" type="url" placeholder="https://" {...text("github")} /><TextField label="Portfolio (optional)" type="url" placeholder="https://" {...text("portfolio")} />
         <ErrorNote error={save.error} /><Button type="submit" busy={save.isPending}>Save profile</Button>
       </form>
       <aside className="h-fit rounded-lg bg-paper p-6 max-lg:row-start-1">
