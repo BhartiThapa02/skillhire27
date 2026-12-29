@@ -162,7 +162,7 @@ function HeroSearch() {
 export function Landing() {
   const { user } = useSession();
   const jobs = useQuery({ queryKey: ["jobs", "newest"], queryFn: () => api<{ count: number; results: Job[] }>("jobs") });
-  useEffect(() => { document.title = "SkillHire27: find the job your skills deserve"; }, []);
+  useEffect(() => { document.title = "SkillHire27"; }, []);
   return (
     <main id="main">
       <div className="relative isolate overflow-hidden bg-peacock-dark text-white">

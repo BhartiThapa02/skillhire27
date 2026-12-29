@@ -38,7 +38,7 @@ export function Saved() {
 }
 
 export function Applications() {
-  const { data, error, isPending, refetch } = useQuery({ queryKey: ["applications"], queryFn: () => api<Application[]>("applications") });
+  const { data, error, isPending, refetch } = useQuery({ queryKey: ["applications"], queryFn: () => api<Application[]>("applications"), refetchInterval: 30_000 });
   if (isPending) return <Loading />;
   return (
     <Page title="Your applications">
@@ -47,7 +47,7 @@ export function Applications() {
       <ul className="border-t border-line">
         {data?.map((a) => (
           <li key={a.id}><Link to={`/applications/${a.id}`} className="grid items-center gap-x-6 gap-y-1 border-b border-line py-5 hover:bg-paper sm:grid-cols-[1fr_auto_8rem]">
-            <span><span className="block font-display text-xl font-semibold">{a.job.title}</span><span className="text-mute">{a.job.company.name}, {a.job.location}</span>{a.status === "interview" && a.interview_at && <span className="mt-1 block font-medium">Interview {dayTime(a.interview_at)}</span>}</span>
+            <span><span className="block font-display text-xl font-semibold">{a.job.title}</span><span className="text-mute">{a.job.company.name}, {a.job.location}</span>{a.status === "interview" && a.interview_at && <span className="mt-1 block font-medium">Interview {dayTime(a.interview_at)}</span>}{a.status === "applied" && <span className="mt-1 block font-medium">{a.viewed_at ? `Opened by ${a.job.company.name} ${ago(a.viewed_at)}` : "Not opened yet"}</span>}</span>
             <span><StatusTag status={a.status} /></span><span className="text-mute sm:text-right">Sent {ago(a.created_at)}</span>
           </Link></li>
         ))}

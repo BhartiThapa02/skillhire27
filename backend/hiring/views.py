@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 from accounts.models import CandidateProfile
 from accounts.permissions import IsCandidate, IsEmployer
 from accounts.views import resume_response
+from demo.replies import reply_as_sample_companies
 from jobs.models import Job
 from matching.service import matches_for
 
@@ -64,6 +65,7 @@ class ApplyView(APIView):
                 )
                 StatusChange.objects.create(application=application, status=Status.APPLIED)
                 notify(job.company.owner, application, f"{request.user.name} applied for {job.title}")
+                notify(request.user, application, f"Your application for {job.title} was sent to {job.company.name}")
         except IntegrityError as error:
             raise ValidationError({"detail": "You've already applied for this job."}) from error
         return Response({"id": application.id}, status=201)
@@ -71,6 +73,7 @@ class ApplyView(APIView):
 
 class ApplicationListView(APIView):
     def get(self, request):
+        reply_as_sample_companies(request.user)
         applications = my_applications(request.user)
         employer = request.user.role == "employer"
         if employer:
@@ -91,7 +94,12 @@ class ApplicationView(APIView):
         return Response(serializer(application, context={"request": request}).data)
 
     def get(self, request, pk):
+        reply_as_sample_companies(request.user)
         application = self.application(request, pk)
+        if request.user.role == "employer" and application.status != Status.WITHDRAWN:
+            # Only the first visit counts, and update() makes sure the candidate is told once.
+            if Application.objects.filter(pk=pk, viewed_at=None).update(viewed_at=timezone.now()):
+                notify(application.candidate, application, f"{application.job.company.name} opened your application for {application.job.title}")
         request.user.notifications.filter(application=application, is_read=False).update(is_read=True)
         return self.answer(request, application)
 
@@ -190,6 +198,7 @@ class ApplicantResumeView(ApplicationView):
 
 class NotificationsView(APIView):
     def get(self, request):
+        reply_as_sample_companies(request.user)
         mine = request.user.notifications
         return Response({
             "unread": mine.filter(is_read=False).count(),

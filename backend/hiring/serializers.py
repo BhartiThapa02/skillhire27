@@ -37,7 +37,7 @@ class CandidateListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Application
-        fields = ["id", "job", "status", "match_score", "interview_at", "interview_place", "created_at"]
+        fields = ["id", "job", "status", "match_score", "interview_at", "interview_place", "created_at", "viewed_at"]
 
     def get_job(self, app):
         return {

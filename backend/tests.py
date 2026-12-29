@@ -214,3 +214,32 @@ class DemoTests(TestCase):
         remove_old_workspaces()
         self.assertFalse(User.objects.filter(is_demo=True).exists())
         self.assertEqual(Application.objects.count(), 0)
+
+    def test_sample_companies_reply_once(self):
+        candidate = self.demo("candidate")
+        job = candidate.get("/api/matches").data["jobs"][0]
+        pk = candidate.post(f"/api/jobs/{job['id']}/apply", {"cover_letter": "Hi"}).data["id"]
+        self.assertIsNone(candidate.get(f"/api/applications/{pk}").data["viewed_at"])
+        Application.objects.filter(pk=pk).update(created_at=timezone.now() - timedelta(minutes=2))
+        # Move the join date back too, because replies are only for jobs the visitor applied to.
+        User.objects.filter(is_demo=True).update(date_joined=timezone.now() - timedelta(minutes=5))
+        candidate.get("/api/notifications")
+        candidate.get("/api/notifications")
+        detail = candidate.get(f"/api/applications/{pk}").data
+        self.assertEqual(detail["status"], "shortlisted")
+        self.assertIsNotNone(detail["viewed_at"])
+        self.assertEqual(len(detail["messages"]), 1)
+        self.assertIn("automatic reply", detail["messages"][0]["text"])
+
+
+class NotificationTests(Base):
+    def test_candidate_hears_when_sent_and_when_opened(self):
+        pk, boss, asha = self.apply(), self.client_for(self.boss), self.client_for(self.asha)
+        texts = lambda: [n["text"] for n in asha.get("/api/notifications").data["items"]]
+        self.assertEqual(texts(), ["Your application for Python Developer was sent to Acme"])
+        self.assertIsNone(asha.get(f"/api/applications/{pk}").data["viewed_at"])
+        boss.get(f"/api/applications/{pk}")
+        boss.get(f"/api/applications/{pk}")
+        self.assertEqual(len(texts()), 2)
+        self.assertEqual(texts()[0], "Acme opened your application for Python Developer")
+        self.assertIsNotNone(asha.get(f"/api/applications/{pk}").data["viewed_at"])    

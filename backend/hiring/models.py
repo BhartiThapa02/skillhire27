@@ -23,6 +23,7 @@ class Application(models.Model):
     interview_place = models.CharField(max_length=200, blank=True)
     notes = models.TextField(blank=True, max_length=4000)  # private to the employer
     created_at = models.DateTimeField(default=timezone.now)
+    viewed_at = models.DateTimeField(null=True, blank=True)  # when the employer first opened it
 
     class Meta:
         ordering = ["-created_at"]

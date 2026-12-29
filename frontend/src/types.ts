@@ -25,7 +25,7 @@ export type Profile = {
 };
 export type Application = {
   id: number; job: { id: number; title: string; location: string; company: Company }; status: Status;
-  match_score: number | null; interview_at: string | null; interview_place: string; created_at: string;
+  match_score: number | null; interview_at: string | null; interview_place: string; created_at: string; viewed_at: string | null;
   candidate?: Pick<Profile, "name" | "headline" | "location" | "experience_years" | "skills"> &
     Partial<Pick<Profile, "email" | "about" | "linkedin" | "github" | "portfolio" | "resume_name">>;
 };

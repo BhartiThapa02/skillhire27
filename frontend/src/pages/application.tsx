@@ -75,6 +75,8 @@ export function ApplicationPage() {
   const person = app.candidate;
   const open = !["hired", "rejected", "withdrawn"].includes(app.status);
   const links = person ? ([["LinkedIn", person.linkedin], ["GitHub", person.github], ["Portfolio", person.portfolio]] as const).filter(([, url]) => url) : [];
+    // "Opened by employer" sits between the other steps, in the order things really happened.
+  const steps = [...app.history.map((h) => ({ text: STATUS[h.status], at: h.at })), ...(app.viewed_at ? [{ text: employer ? "Opened by you" : "Opened by employer", at: app.viewed_at }] : [])].sort((a, b) => a.at.localeCompare(b.at));
   const move = (status: Status) => (status === "interview" ? (act.reset(), setBooking(true)) : act.mutate({ path: "status", body: { status } }));
   return (
     <Page
@@ -103,7 +105,10 @@ export function ApplicationPage() {
         </div>
         <aside className="space-y-10">
           {employer && app.match && <section className="rounded-lg border border-line p-6"><h2 className="mb-4 text-xl">Why they match</h2><MatchReasons match={app.match} /></section>}
-          <section><h2 className="mb-3 text-xl">Progress</h2><ol className="border-l-3 border-peacock">{app.history.map((h, i) => <li key={i} className="pb-4 pl-4 last:pb-0"><span className="font-semibold">{STATUS[h.status]}</span><span className="block text-mute">{day(h.at)}</span></li>)}</ol></section>
+            <section><h2 className="mb-3 text-xl">Progress</h2><ol className="border-l-3 border-peacock">{steps.map((s, i) => <li key={i} className="pb-4 pl-4 last:pb-0"><span className="font-semibold">{s.text}</span><span className="block text-mute">{day(s.at)}</span></li>)}</ol>
+            {!employer && app.status === "applied" && !app.viewed_at && <p className="mt-4 text-mute">We'll tell you when {app.job.company.name} opens it.</p>}
+          </section>
+          {!employer && <section className="rounded-lg bg-paper p-6"><h2 className="text-xl">About {app.job.company.name}</h2><p className="mt-1 text-mute">{[app.job.company.industry, app.job.company.size && `${app.job.company.size} people`, app.job.company.location].filter(Boolean).join(", ")}</p>{app.job.company.about && <p className="mt-3">{app.job.company.about}</p>}</section>}
           {employer ? <Notes key={app.id} app={app} /> : open && <Button look="danger" busy={act.isPending} onClick={() => confirm("Withdraw this application? You can't apply for this job again.") && act.mutate({ path: "withdraw" })}>Withdraw application</Button>}
         </aside>
       </div>

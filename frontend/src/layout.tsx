@@ -131,7 +131,7 @@ export function Layout() {
         )}
       </header>
       {user?.is_demo && (
-        <div className="bg-marigold-soft"><p className="mx-auto max-w-6xl px-5 py-2.5"><strong>Demo workspace.</strong> Only you can see it, and it's deleted after 24 hours. Change anything you like.</p></div>
+               <div className="bg-marigold-soft"><p className="mx-auto max-w-6xl px-5 py-2.5"><strong>Demo workspace.</strong> Only you can see it, and it's deleted after 24 hours. Change anything you like.{user.role === "candidate" && " Sample companies reply about a minute after you apply."}</p></div>
       )}
       <div className="flex-1"><Outlet /></div>
       <footer className="border-t border-line bg-paper"><p className="mx-auto max-w-6xl px-5 py-6 text-mute">SkillHire27 is a portfolio project. Companies, jobs and people marked “sample” are fictional.</p></footer>
