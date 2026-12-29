@@ -6,29 +6,35 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# The fastest model goes first. If it's slow or busy, the second one gets a try.
+MODELS = ("gemini-3.5-flash-lite", settings.GEMINI_MODEL)
 
 
 def ask_gemini(instructions, facts):
     if not settings.GEMINI_API_KEY:
         return None
-    try:
-        response = requests.post(
-            URL.format(model=settings.GEMINI_MODEL),
-            headers={"x-goog-api-key": settings.GEMINI_API_KEY},
-            json={
-                "systemInstruction": {"parts": [{"text": instructions}]},
-                "contents": [{"role": "user", "parts": [{"text": facts}]}],
-                "generationConfig": {"temperature": 0.6, "maxOutputTokens": 4096},
-            },
-            timeout=25,
-        )
-        response.raise_for_status()
-        parts = response.json()["candidates"][0]["content"]["parts"]
-        return "".join(p.get("text", "") for p in parts if not p.get("thought")).strip() or None
-    except (requests.RequestException, KeyError, IndexError, ValueError) as error:
-        status = getattr(getattr(error, "response", None), "status_code", "")
-        logger.warning("Gemini unavailable, using the template: %s %s", type(error).__name__, status)
-        return None
+    for model in MODELS:
+        try:
+            response = requests.post(
+                URL.format(model=model),
+                headers={"x-goog-api-key": settings.GEMINI_API_KEY},
+                json={
+                    "systemInstruction": {"parts": [{"text": instructions}]},
+                    "contents": [{"role": "user", "parts": [{"text": facts}]}],
+                    # Short writing doesn't need long thinking, so this keeps replies quick.
+                    "generationConfig": {"maxOutputTokens": 4096, "thinkingConfig": {"thinkingLevel": "minimal"}},
+                },
+                timeout=(5, 18),
+            )
+            response.raise_for_status()
+            parts = response.json()["candidates"][0]["content"]["parts"]
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+            if text:
+                return text
+        except (requests.RequestException, KeyError, IndexError, ValueError) as error:
+            status = getattr(getattr(error, "response", None), "status_code", "")
+            logger.warning("Gemini unavailable (%s): %s %s", model, type(error).__name__, status)
+    return None
 
 
 def join(items):
